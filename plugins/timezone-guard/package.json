@@ -1,0 +1,25 @@
+{
+  "name": "ds-bot-plugin-timezone-guard",
+  "version": "0.1.0",
+  "description": "Timezone Guard side app: whether now is a reasonable time to message someone in another city.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "files": [
+    "cordis.patch.yml",
+    "ui",
+    "licenses",
+    "NOTICE.md",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "dsBot": {
+    "ui": {
+      "entry": "./ui/index.js",
+      "name": "时差保安"
+    }
+  }
+}
