@@ -15,7 +15,7 @@
   "repository": "https://github.com/Fei-Craft/ds-bot-plugins",
   "install": {
     "packageName": "ds-bot-plugin-pomodoro-timer",
-    "spec": "github:Fei-Craft/ds-bot-plugins#69eb7b87204ff78f01ff03c8c09c54a9226ab4fc&path:plugins/pomodoro-timer"
+    "spec": "github:Fei-Craft/ds-bot-plugins#88b4a745906f3dc5e14f0abfe0fa7be5b6cf217e&path:plugins/pomodoro-timer"
   },
   "locales": {
     "zh": {

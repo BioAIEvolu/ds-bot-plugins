@@ -15,7 +15,7 @@
   "repository": "https://github.com/Fei-Craft/ds-bot-plugins",
   "install": {
     "packageName": "ds-bot-plugin-timezone-guard",
-    "spec": "github:Fei-Craft/ds-bot-plugins#37688e69283c69fe95662da4c617c57f71c3cfbb&path:plugins/timezone-guard"
+    "spec": "github:Fei-Craft/ds-bot-plugins#6641bb71105a39e2a0fdef2629cc17c02ef6338a&path:plugins/timezone-guard"
   },
   "locales": {
     "zh": {
