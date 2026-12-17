@@ -21,6 +21,10 @@ export const PANEL_CSS = `
   font-size: 13px;
   line-height: 1.5;
 }
+/* The panel takes focus so its shortcuts work; a ring around the whole pane
+   would only add noise, and the controls inside keep their own rings. */
+.pmt-root:focus,
+.pmt-root:focus-visible { outline: none; }
 
 .pmt-head {
   display: grid;

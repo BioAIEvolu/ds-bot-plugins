@@ -34,6 +34,9 @@ export function createPane(React) {
     const [error, setError] = useState('')
     const [confirming, setConfirming] = useState(false)
     const primaryRef = useRef(null)
+    const cancelRef = useRef(null)
+    const resetRef = useRef(null)
+    const wasConfirming = useRef(false)
     const fieldId = useRef(null)
     // Seeded from the saved record, so a reload never replays a chime that
     // already sounded and no extra storage key is needed to remember it.
@@ -64,6 +67,30 @@ export function createPane(React) {
       chimedSeq.current = state.reminderSeq
       playChime()
     }, [state.reminderSeq])
+
+    // The button that opens the confirmation unmounts, which would drop focus to
+    // the document body and leave Escape with nothing to reach. Move focus into
+    // the confirmation, and back to the trigger when it closes.
+    useEffect(() => {
+      if (confirming) {
+        wasConfirming.current = true
+        cancelRef.current?.focus?.()
+        return
+      }
+      if (!wasConfirming.current) return
+      wasConfirming.current = false
+      resetRef.current?.focus?.()
+    }, [confirming])
+
+    // Clicking the panel's blank space must leave the keyboard on the panel:
+    // without it focus falls to the body and the shortcut has nowhere to land.
+    const focusPanel = (event) => {
+      const control = typeof event.target?.closest === 'function'
+        ? event.target.closest('button, input, select, textarea, a[href]')
+        : null
+      if (control) return
+      event.currentTarget?.focus?.()
+    }
 
     const act = (fn) => {
       const at = Date.now()
@@ -134,7 +161,10 @@ export function createPane(React) {
     return h('div', {
       className: 'pmt-root',
       lang: HTML_LANG[lang],
+      // Focusable so the Space and Escape shortcuts reach the panel itself.
+      tabIndex: -1,
       onKeyDown,
+      onMouseDown: focusPanel,
       onPointerDown: unlockAudio,
     },
     h('header', { className: 'pmt-head' },
@@ -246,6 +276,7 @@ export function createPane(React) {
         h('span', { className: 'pmt-confirm-text' }, t('confirm.clear.full')),
         h('button', {
           type: 'button',
+          ref: cancelRef,
           className: 'pmt-btn pmt-btn-secondary',
           onClick: () => setConfirming(false),
         }, t('btn.cancel')),
@@ -260,6 +291,7 @@ export function createPane(React) {
         : h('div', { className: 'pmt-actions pmt-actions-start' },
           h('button', {
             type: 'button',
+            ref: resetRef,
             className: 'pmt-btn pmt-btn-danger',
             onClick: () => setConfirming(true),
           }, t('btn.resetStats')))))

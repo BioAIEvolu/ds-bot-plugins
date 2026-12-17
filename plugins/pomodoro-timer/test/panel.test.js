@@ -10,6 +10,7 @@ import { LANG_KEY, STATE_KEY } from '../ui/lib/store.js'
 /** Just enough React for synchronous render passes with re-renders. */
 function createReact() {
   const instances = new Map()
+  const focusLog = []
   let current = null
 
   const createElement = (type, props, ...children) => ({
@@ -46,15 +47,24 @@ function createReact() {
     return current.hooks[index]
   }
 
+  // Effects run after the tree is built, so a ref attached by this pass is
+  // already there when an effect focuses it.
+  const pendingEffects = []
+
   const useEffect = (fn, deps) => {
+    const instance = current
     const index = slot()
-    const prev = current.hooks[index]
+    const prev = instance.hooks[index]
     const same = prev && deps && prev.deps && prev.deps.length === deps.length
       && prev.deps.every((d, i) => d === deps[i])
     if (same) return
     if (prev && typeof prev.cleanup === 'function') prev.cleanup()
-    const cleanup = fn()
-    current.hooks[index] = { deps, cleanup: typeof cleanup === 'function' ? cleanup : undefined }
+    const entry = { deps, cleanup: undefined }
+    instance.hooks[index] = entry
+    pendingEffects.push(() => {
+      const cleanup = fn()
+      entry.cleanup = typeof cleanup === 'function' ? cleanup : undefined
+    })
   }
 
   const walk = (node, path) => {
@@ -75,10 +85,25 @@ function createReact() {
       current = previous
       return walk(rendered, key)
     }
-    return { ...node, children: node.children.map((child, index) => walk(child, `${path}/${index}`)) }
+    const element = {
+      ...node,
+      focused: 0,
+      focus() {
+        this.focused += 1
+        focusLog.push(this)
+      },
+      children: node.children.map((child, index) => walk(child, `${path}/${index}`)),
+    }
+    const ref = node.props?.ref
+    if (ref && typeof ref === 'object') ref.current = element
+    return element
   }
 
-  const renderOnce = element => walk(element, 'root')
+  const renderOnce = (element) => {
+    const tree = walk(element, 'root')
+    while (pendingEffects.length > 0) pendingEffects.shift()()
+    return tree
+  }
 
   const render = (element) => {
     let tree = renderOnce(element)
@@ -98,7 +123,7 @@ function createReact() {
     instances.clear()
   }
 
-  return { createElement, useState, useRef, useEffect, render, unmount }
+  return { createElement, useState, useRef, useEffect, render, unmount, focusLog }
 }
 
 const textOf = (node) => {
@@ -217,6 +242,7 @@ function mount(initialProps) {
   return {
     spec,
     styles,
+    focusLog: React.focusLog,
     tree: React.render(React.createElement(component, props)),
     rerender: (nextProps) => {
       if (nextProps) props = nextProps
@@ -443,6 +469,44 @@ test('hiding and showing the pane neither remounts it nor reloads its state', ()
   assert.equal(find(tree, hasClass('pmt-timer')).props.className, 'pmt-timer is-running')
   assert.equal(JSON.parse(storage.get(STATE_KEY)).startedAt, startedAt, 'the same segment is still running')
   assert.equal(activeIntervals().length, 1, 'the deadline check was not duplicated')
+  pane.unmount()
+})
+
+test('the panel itself takes focus, so its shortcuts can reach it', () => {
+  storage.clear()
+  const pane = mount(SHOWN)
+  const root = find(pane.tree, hasClass('pmt-root'))
+  assert.equal(root.props.tabIndex, -1, 'the panel is focusable')
+
+  // A click on blank panel space lands on the panel; a click on a control does not.
+  const panel = { focus() { pane.focusLog.push('panel') } }
+  root.props.onMouseDown({ target: { closest: () => null }, currentTarget: panel })
+  assert.equal(pane.focusLog.at(-1), 'panel')
+
+  const before = pane.focusLog.length
+  root.props.onMouseDown({ target: { closest: () => ({}) }, currentTarget: panel })
+  assert.equal(pane.focusLog.length, before, 'a focused control keeps its own focus')
+  pane.unmount()
+})
+
+test('the confirmation takes focus, and Escape cancels it', () => {
+  storage.clear()
+  const pane = mount(SHOWN)
+  let tree = pane.tree
+
+  find(tree, hasClass('pmt-btn-danger')).props.onClick()
+  tree = pane.rerender()
+  const cancel = findAll(find(tree, hasClass('pmt-confirm')), hasClass('pmt-btn-secondary'))[0]
+  assert.ok(cancel, 'the confirmation offers a cancel')
+  assert.ok(cancel.focused > 0, 'focus moved into the confirmation')
+
+  find(tree, hasClass('pmt-root')).props.onKeyDown({
+    key: 'Escape', target: { closest: () => null }, preventDefault() {},
+  })
+  tree = pane.rerender()
+  assert.equal(find(tree, hasClass('pmt-confirm')), undefined, 'Escape closes the confirmation')
+  const reset = find(tree, hasClass('pmt-btn-danger'))
+  assert.ok(reset.focused > 0, 'focus returns to the button that opened it')
   pane.unmount()
 })
 
