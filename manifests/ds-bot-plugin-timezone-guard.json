@@ -1,0 +1,26 @@
+{
+  "id": "dsh:ds-bot-plugin-timezone-guard",
+  "name": "Timezone Guard",
+  "description": "Sidebar app that answers whether now is a reasonable time to message someone in another city: one verdict from their local time, both clocks, a 24-hour day strip and a searchable city picker. Computed in the sidebar with no network and no backend. Adapted from A/时差保安 by FineCat (MIT).",
+  "author": "FineCat (original); DS Bot sidebar adaptation",
+  "category": "productivity",
+  "kind": "dsh",
+  "version": "0.1.0",
+  "tags": [
+    "timezone",
+    "clock",
+    "sidebar",
+    "productivity"
+  ],
+  "repository": "https://github.com/Fei-Craft/ds-bot-plugins",
+  "install": {
+    "packageName": "ds-bot-plugin-timezone-guard",
+    "spec": "github:Fei-Craft/ds-bot-plugins#37688e69283c69fe95662da4c617c57f71c3cfbb&path:plugins/timezone-guard"
+  },
+  "locales": {
+    "zh": {
+      "name": "时差保安",
+      "description": "侧边栏应用：按对方城市的当地时间给出「现在该不该开口」的结论，配双时钟、24 格昼夜条和可搜索的城市选择。全部在侧边栏内本地计算，不联网、无后端。改编自 FineCat 的 A/时差保安（MIT）。"
+    }
+  }
+}
