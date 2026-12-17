@@ -33,6 +33,14 @@ export function createPane(React) {
     const inputRef = useRef(null)
     const listRef = useRef(null)
     const blurTimer = useRef(null)
+    // Every explicit action cancels the delayed close. Left pending, it would run
+    // a stale closure after the city already changed and reset the field to the
+    // old name, with no later value change to repair it.
+    const cancelBlur = () => {
+      if (blurTimer.current === null) return
+      clearTimeout(blurTimer.current)
+      blurTimer.current = null
+    }
     const [text, setText] = useState(value.title)
     const [open, setOpen] = useState(false)
     const [options, setOptions] = useState([])
@@ -42,8 +50,8 @@ export function createPane(React) {
     // its first row and silently change the city.
     const [fromInput, setFromInput] = useState(false)
 
-    useEffect(() => { setText(value.title) }, [value.title, value.zone])
-    useEffect(() => () => clearTimeout(blurTimer.current), [])
+    useEffect(() => { cancelBlur(); setText(value.title) }, [value.title, value.zone])
+    useEffect(() => () => cancelBlur(), [])
     useEffect(() => {
       if (!open || activeIndex < 0) return
       listRef.current?.children?.[activeIndex]?.scrollIntoView?.({ block: 'nearest' })
@@ -58,6 +66,7 @@ export function createPane(React) {
     }
 
     const close = (reset) => {
+      cancelBlur()
       setOpen(false)
       setActiveIndex(-1)
       if (reset) setText(value.title)
@@ -65,6 +74,7 @@ export function createPane(React) {
 
     const commit = (entry) => {
       if (!entry) return
+      cancelBlur()
       const city = entryToCity(entry)
       setOpen(false)
       setActiveIndex(-1)
@@ -127,14 +137,15 @@ export function createPane(React) {
           spellCheck: false,
           value: text,
           onChange: event => { setText(event.target.value); refresh(event.target.value) },
-          onFocus: () => { inputRef.current?.select?.(); refresh('') },
+          onFocus: () => { cancelBlur(); inputRef.current?.select?.(); refresh('') },
           onClick: () => { if (!open) { refresh(''); inputRef.current?.select?.() } },
           onKeyDown,
           onBlur: () => {
             // Close a moment later: some hosts blur the input before the click on
             // an option lands, and closing at once would make it unclickable.
-            clearTimeout(blurTimer.current)
+            cancelBlur()
             blurTimer.current = setTimeout(() => {
+              blurTimer.current = null
               if (document.activeElement === inputRef.current) return
               close(true)
             }, 200)

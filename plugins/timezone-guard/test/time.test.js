@@ -99,6 +99,14 @@ test('resolveZone: an unknown or empty name is null, never a throw', () => {
   assert.equal(resolveZone(42), null)
 })
 
+test('resolveZone: an inherited property name is an unknown zone, never a throw', () => {
+  // A plain object lookup would return Object.prototype's own members here, and
+  // spreading one of those functions throws before the try/catch is reached.
+  for (const name of ['constructor', 'toString', 'valueOf', 'hasOwnProperty', '__proto__', 'isPrototypeOf']) {
+    assert.equal(resolveZone(name), null, `${name} must resolve to null`)
+  }
+})
+
 test('resolveZone: old and new IANA names both resolve to a usable zone', () => {
   for (const zone of ['Europe/Kyiv', 'Asia/Ho_Chi_Minh', 'Asia/Kolkata', 'America/Montreal']) {
     const resolved = resolveZone(zone)

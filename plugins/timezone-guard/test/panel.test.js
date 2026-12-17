@@ -275,6 +275,56 @@ test('typing filters the list and Enter picks the highlighted city', () => {
   pane.unmount()
 })
 
+test('a pending delayed close cannot undo a city picked while the field was blurring', () => {
+  storage.clear()
+  const pane = mount({ sessionId: null, visible: true, active: true })
+  const field = tree => findAll(tree, node => node.props?.role === 'combobox')[0]
+  const listOf = tree => findAll(tree, node => node.props?.role === 'listbox')[0]
+
+  field(pane.tree).props.onFocus({})
+  let tree = pane.rerender()
+  field(tree).props.onChange({ target: { value: '上海' } })
+  tree = pane.rerender()
+
+  // The host blurs the input before the click on an option lands.
+  field(tree).props.onBlur({})
+  const pending = timers.timeouts.at(-1)
+  assert.ok(pending && !pending.cleared, 'the delayed close is scheduled')
+
+  listOf(tree).props.onMouseDown({
+    target: { closest: selector => (selector === '.tzg-combo-option' ? { dataset: { index: '0' } } : null) },
+    preventDefault() {},
+  })
+  tree = pane.rerender()
+
+  assert.equal(pending.cleared, true, 'picking a city cancels the delayed close')
+  assert.equal(field(tree).props.value, '上海', 'the field keeps the picked city')
+  const saved = JSON.parse(storage.get('ds-bot-plugin-timezone-guard:prefs'))
+  assert.equal(saved.target.title, '上海')
+  pane.unmount()
+})
+
+test('a pending delayed close is dropped when the city pair changes underneath it', () => {
+  storage.clear()
+  const pane = mount({ sessionId: null, visible: true, active: true })
+  const field = tree => findAll(tree, node => node.props?.role === 'combobox')[0]
+
+  field(pane.tree).props.onFocus({})
+  let tree = pane.rerender()
+  field(tree).props.onBlur({})
+  const pending = timers.timeouts.at(-1)
+  assert.ok(pending && !pending.cleared)
+
+  // The swap changes both cities, so the stale closure must not write back.
+  const swap = findAll(tree, node => node.props?.['aria-label'] === '对调两个城市')[0]
+  swap.props.onClick({})
+  tree = pane.rerender()
+
+  assert.equal(pending.cleared, true)
+  assert.equal(field(tree).props.value, '上海')
+  pane.unmount()
+})
+
 test('preferences round-trip through the namespaced storage key', () => {
   storage.clear()
   const fresh = mount({ sessionId: null, visible: true, active: true })

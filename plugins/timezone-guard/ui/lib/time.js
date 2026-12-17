@@ -14,6 +14,10 @@ export const STORAGE_KEY = 'ds-bot-plugin-timezone-guard:prefs'
  * Some IANA names exist only in newer tzdata (Europe/Kyiv vs Europe/Kiev,
  * Asia/Kolkata vs Asia/Calcutta …). Each has a fallback so a usable zone is
  * always found.
+ *
+ * Read through Object.hasOwn: a name such as "constructor" or "toString" would
+ * otherwise pick up an inherited function, and spreading that throws before the
+ * try/catch below ever runs.
  */
 const ZONE_FALLBACKS = {
   'Europe/Kyiv': ['Europe/Kiev'],
@@ -38,7 +42,8 @@ export function resolveZone(zone) {
   if (!trimmed) return null
   if (resolvedZoneCache.has(trimmed)) return resolvedZoneCache.get(trimmed)
   let resolved = null
-  const candidates = [trimmed, ...(ZONE_FALLBACKS[trimmed] || [])]
+  const fallbacks = Object.hasOwn(ZONE_FALLBACKS, trimmed) ? ZONE_FALLBACKS[trimmed] : []
+  const candidates = [trimmed, ...fallbacks]
   for (const candidate of candidates) {
     try {
       // The canonical ID keeps "same zone" comparisons stable across spellings.
