@@ -103,7 +103,7 @@
             {
               "if": { "properties": { "transport": { "const": "stdio" } } },
               "then": {
-                "anyOf": [
+                "oneOf": [
                   { "required": ["packageSpec"] },
                   { "required": ["command"] }
                 ],
@@ -121,6 +121,15 @@
     }
   },
   "allOf": [
+    {
+      "if": { "properties": { "slot": { "type": "string", "minLength": 1 } }, "required": ["slot"] },
+      "then": {
+        "required": ["toolPrefixes"],
+        "properties": {
+          "toolPrefixes": { "minItems": 1 }
+        }
+      }
+    },
     {
       "if": { "properties": { "kind": { "const": "dsh" } } },
       "then": {

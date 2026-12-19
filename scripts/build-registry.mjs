@@ -97,7 +97,7 @@ const SEMVER_NUM_RE = /^(?:0|[1-9]\d{0,15})$/
 const SEMVER_WILDCARD_RE = /^(?:x|X|\*)$/
 const SEMVER_PRERELEASE_ID_RE = /^(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)$/
 const SEMVER_BUILD_ID_RE = /^[0-9A-Za-z-]+$/
-const SEMVER_OP_RE = /^(>=|<=|>|<|=|\^|~)(.*)$/
+const SEMVER_OP_RE = /^(>=|<=|~>|>|<|=|\^|~)(.*)$/
 
 function fail(file, message) {
   throw new Error(`${file}: ${message}`)
@@ -133,7 +133,8 @@ function assertStringList(file, field, value, { maxItems, maxItemLength, minItem
 function isSafeSemverNumber(part) {
   if (!SEMVER_NUM_RE.test(part)) return false
   const n = Number(part)
-  return Number.isSafeInteger(n) && n >= 0
+  // Keep strictly below MAX_SAFE_INTEGER so caret/tilde upper-bound increments never overflow in node-semver.
+  return Number.isSafeInteger(n) && n >= 0 && n < Number.MAX_SAFE_INTEGER
 }
 
 function isValidSemverPartial(raw) {
@@ -186,8 +187,9 @@ function isValidSemverPartial(raw) {
 
 export function isValidSemverRange(raw) {
   if (typeof raw !== 'string') return false
+  if (raw.length > 128 || CONTROL_CHAR_RE.test(raw)) return false
   const text = raw.trim()
-  if (!text || text.length > 128 || CONTROL_CHAR_RE.test(text)) return false
+  if (!text) return false
 
   const branches = text.split('||')
   for (const branch of branches) {
@@ -203,14 +205,14 @@ export function isValidSemverRange(raw) {
       continue
     }
 
-    // Normalize optional whitespace between comparator operators and versions (`>= 1.2.3` -> `>=1.2.3`)
-    const normalized = trimmed.replace(/(>=|<=|>|<|=|\^|~)\s+/g, '$1')
+    // Normalize optional whitespace only between an operator and a version start (never merging split operators like `> =`).
+    const normalized = trimmed.replace(/(>=|<=|~>|>|<|=|\^|~)\s+(?=[0-9vxX*])/g, '$1')
     const tokens = normalized.split(/\s+/)
     for (const token of tokens) {
       if (!token) return false
       const opMatch = token.match(SEMVER_OP_RE)
       const versionPart = opMatch ? opMatch[2] : token
-      // Reject stacked operators such as `~>1.2.3` or `==1.2.3`
+      // Reject stacked operators such as `==1.2.3` or `>>1.2.3`
       if (!versionPart || SEMVER_OP_RE.test(versionPart)) return false
       if (!isValidSemverPartial(versionPart)) return false
     }
@@ -517,6 +519,9 @@ export function validateManifest(file, doc) {
   if (doc.verified !== undefined && typeof doc.verified !== 'boolean') fail(file, 'verified must be a boolean')
   if (doc.tags !== undefined) assertStringList(file, 'tags', doc.tags, { maxItems: 12, maxItemLength: 32 })
   if (doc.toolPrefixes !== undefined) assertStringList(file, 'toolPrefixes', doc.toolPrefixes, { maxItems: 24, maxItemLength: 64 })
+  if (typeof doc.slot === 'string' && (!Array.isArray(doc.toolPrefixes) || doc.toolPrefixes.length === 0)) {
+    fail(file, `exclusive-slot plugin (slot: "${doc.slot}") requires a non-empty toolPrefixes array`)
+  }
   if (doc.replaces !== undefined) assertStringList(file, 'replaces', doc.replaces, { maxItems: 8, maxItemLength: 120 })
 
   checkHttpsUrl(file, 'homepage', doc.homepage)
@@ -557,7 +562,10 @@ export function validateManifest(file, doc) {
     if (!mcp || typeof mcp !== 'object' || Array.isArray(mcp)) fail(file, 'mcp plugin requires install.mcp')
     if (mcp.transport === 'stdio') {
       assertAllowedKeys(file, 'install.mcp', mcp, MCP_STDIO_KEYS)
-      if (!mcp.packageSpec && !mcp.command) fail(file, 'stdio mcp requires packageSpec or command')
+      const hasPackageSpec = mcp.packageSpec !== undefined
+      const hasCommand = mcp.command !== undefined
+      if (!hasPackageSpec && !hasCommand) fail(file, 'stdio mcp requires packageSpec or command')
+      if (hasPackageSpec && hasCommand) fail(file, 'stdio mcp must specify either packageSpec or command, not both')
       if (mcp.packageSpec !== undefined) {
         validatePackageSpec(file, 'install.mcp.packageSpec', mcp.packageSpec)
       }

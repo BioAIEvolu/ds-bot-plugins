@@ -184,7 +184,27 @@ test('validates replaces, additionalProperties, MCP transport contract, and secr
     })),
     /unknown property "env"/,
   )
-  // stdio forbids http-only keys and mcp forbids dsh-only install keys
+  // stdio forbids http-only keys, forbids combining command + packageSpec, and mcp forbids dsh-only install keys
+  assert.throws(
+    () => validateManifest('both-stdio.json', {
+      id: 'mcp:local-stdio',
+      name: 'Local Stdio',
+      description: 'Stdio MCP',
+      category: 'tools',
+      kind: 'mcp',
+      install: { mcp: { transport: 'stdio', packageSpec: 'safe-example@1.0.0', command: 'python' } },
+    }),
+    /either packageSpec or command, not both/,
+  )
+  assert.throws(
+    () => validateManifest('slot-no-prefixes.json', sampleDsh({ slot: 'browser' })),
+    /requires a non-empty toolPrefixes array/,
+  )
+  assert.throws(
+    () => validateManifest('slot-empty-prefixes.json', sampleDsh({ slot: 'browser', toolPrefixes: [] })),
+    /requires a non-empty toolPrefixes array/,
+  )
+  validateManifest('slot-ok.json', sampleDsh({ slot: 'browser', toolPrefixes: ['browser_'] }))
   assert.throws(
     () => validateManifest('cross-stdio.json', {
       id: 'mcp:local-stdio',
@@ -249,6 +269,8 @@ test('semver range validation matches node-semver rules and kill-list enforces s
     '>= 1.2.3 < 2.0.0',
     '^ 1.2.3',
     '^1.2.3 || ~2.0.0',
+    '~>1.2.3',
+    '~> 1.2.3',
     '1.0.0 - 2.0.0',
     '1.0.0-alpha.1 - 2.0.0-beta.2',
   ]) {
@@ -269,9 +291,15 @@ test('semver range validation matches node-semver rules and kill-list enforces s
     'x.1',
     'x.1.0',
     '1.x.2',
-    '~>1.2.3',
+    '> = 1.2.3',
+    '< = 1.2.3',
+    '~ > 1.2.3',
+    '>= 1.0.0 < = 2.0.0',
+    '1.0.0 || > = 2.0.0',
     '==1.2.3',
     '99999999999999999999.0.0',
+    '^9007199254740991.0.0',
+    ' '.repeat(125) + '1.0.0',
     '1.0-alpha.1',
     'V1.2.3',
   ]) {
@@ -315,6 +343,14 @@ test('semver range validation matches node-semver rules and kill-list enforces s
   assert.throws(
     () => validateKillListDocument('kill-list.json', { schemaVersion: 2, issuedAt: '2026-12-19T12:00:00Z', entries: [] }, { now: fixedNow }),
     /unsupported kill list schemaVersion/,
+  )
+  assert.throws(
+    () => validateKillListDocument('kill-list.json', {
+      schemaVersion: 1,
+      issuedAt: '2026-12-19T12:00:00Z',
+      entries: [{ id: 'dsh:bad', contentHashes: [] }],
+    }, { now: fixedNow }),
+    /array of 1–64 SHA-256 hex digests/,
   )
   assert.throws(
     () => validateKillListDocument('kill-list.json', {
