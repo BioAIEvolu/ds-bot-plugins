@@ -84,9 +84,70 @@
             "env": { "type": "object", "additionalProperties": { "type": "string" } },
             "url": { "type": "string", "format": "uri" },
             "headers": { "type": "object", "additionalProperties": { "type": "string" } }
+          },
+          "allOf": [
+            {
+              "if": { "properties": { "transport": { "const": "streamable-http" } } },
+              "then": {
+                "required": ["url"],
+                "not": {
+                  "anyOf": [
+                    { "required": ["packageSpec"] },
+                    { "required": ["command"] },
+                    { "required": ["args"] },
+                    { "required": ["env"] }
+                  ]
+                }
+              }
+            },
+            {
+              "if": { "properties": { "transport": { "const": "stdio" } } },
+              "then": {
+                "anyOf": [
+                  { "required": ["packageSpec"] },
+                  { "required": ["command"] }
+                ],
+                "not": {
+                  "anyOf": [
+                    { "required": ["url"] },
+                    { "required": ["headers"] }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "kind": { "const": "dsh" } } },
+      "then": {
+        "properties": {
+          "install": {
+            "required": ["packageName", "spec"],
+            "not": { "required": ["mcp"] }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "mcp" } } },
+      "then": {
+        "properties": {
+          "install": {
+            "required": ["mcp"],
+            "not": {
+              "anyOf": [
+                { "required": ["packageName"] },
+                { "required": ["spec"] },
+                { "required": ["aliases"] }
+              ]
+            }
           }
         }
       }
     }
-  }
+  ]
 }
