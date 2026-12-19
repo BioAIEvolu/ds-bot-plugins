@@ -2,7 +2,7 @@
 
 [中文](README.zh.md) | English
 
-Official plugin registry and starter templates for [DS Bot](https://github.com/Fei2411/DS-Bot).
+Official plugin registry and starter templates for [DS Bot](https://github.com/Fei-Craft/DS-Bot).
 
 DS Bot's **Plugins** panel reads [`registry.json`](registry.json) from this repository so users can discover, install, and hot-swap Bot plugins (starting with replaceable browser plugins) in one click.
 
@@ -19,7 +19,8 @@ DS Bot's **Plugins** panel reads [`registry.json`](registry.json) from this repo
 
 - `manifests/*.json`: One manifest file per listed plugin (one file per plugin avoids merge conflicts across community PRs).
 - `registry.json`: Generated index consumed by DS Bot's Plugins panel (do not edit by hand; run `npm run build`).
-- `schema/plugin.schema.json`: JSON Schema for manifest v1.
+- `schema/plugin.schema.json`: JSON Schema for manifest v1 (supports DS Bot v0.4.14 `execution`, `capabilities`, and `replaces` fields).
+- `schema/kill-list.schema.json`: JSON Schema for optional `kill-list.json` emergency revocation documents embedded into `registry.json`.
 - `scripts/build-registry.mjs`: Validator and deterministic `registry.json` generator.
 - `templates/basic-bot-plugin/`: Starter template for a general Bot plugin using `defineBotPlugin`.
 - `templates/browser-provider-plugin/`: Starter template for a replaceable browser plugin using `defineBrowserProvider`.
@@ -33,7 +34,9 @@ DS Bot's **Plugins** panel reads [`registry.json`](registry.json) from this repo
 ### Security rules for listed plugins
 
 - All homepage and repository URLs must use `https://` with no embedded credentials.
-- MCP manifests must never include plaintext tokens, passwords, or API keys — reference DS Bot Secrets via `$DSH_SECRET_<NAME>`.
+- Install specs must never use bare dist-tags (such as `"latest"`) or unpinned Git refs; npm specs must match `install.packageName`, and `github:` / `git+https://` specs must pin a full 40-character commit SHA.
+- MCP manifests must never include plaintext tokens, passwords, or API keys in `env`, `headers`, or URL query parameters — reference DS Bot Secrets via `$DSH_SECRET_<NAME>`.
+- Optional `execution` / `capabilities` declarations are checked fail-closed against the plugin kind (`dsh` bundles and `stdio` MCP servers always imply `trusted-worker`).
 - Exclusive-slot plugins (such as `slot: "browser"`) must declare accurate `toolPrefixes` so DS Bot cleanly isolates inactive backends.
 
 ## License
