@@ -23,6 +23,8 @@ const CONTROL_OR_SPACE_RE = /[\x00-\x1f\x7f\s]/
 const CONTROL_CHAR_RE = /[\x00-\x1f\x7f]/
 
 export const KILL_LIST_MAX_AGE_FUTURE_MS = 24 * 60 * 60 * 1000
+export const MAX_REGISTRY_BYTES = 1024 * 1024
+export const MAX_ENTRIES_PER_SOURCE = 500
 
 const CATEGORIES = new Set(['browser', 'tools', 'productivity', 'dev', 'data', 'other'])
 const EXECUTION_TIERS = new Set(['data', 'declarative', 'sandboxed-ui', 'trusted-worker'])
@@ -239,6 +241,9 @@ function checkHttpsUrl(file, field, value, { required = false, rejectSensitiveQu
     return
   }
   if (typeof value !== 'string' || !value.trim()) fail(file, `${field} must be a valid URL`)
+  if (CONTROL_OR_SPACE_RE.test(value)) {
+    fail(file, `${field} must not contain whitespace or control characters`)
+  }
   let parsed
   try { parsed = new URL(value) } catch { fail(file, `${field} must be a valid URL`) }
   if (parsed.protocol !== 'https:') fail(file, `${field} must use https://`)
@@ -607,6 +612,13 @@ export function buildRegistryOutput(rootDir = ROOT, { now = Date.now } = {}) {
     plugins.push(doc)
   }
 
+  if (plugins.length > MAX_ENTRIES_PER_SOURCE) {
+    fail(
+      'registry.json',
+      `plugin count (${plugins.length}) exceeds DS Bot MAX_ENTRIES_PER_SOURCE limit (${MAX_ENTRIES_PER_SOURCE})`,
+    )
+  }
+
   plugins.sort((a, b) => {
     if (Boolean(b.featured) !== Boolean(a.featured)) return b.featured ? 1 : -1
     return a.id.localeCompare(b.id)
@@ -618,10 +630,19 @@ export function buildRegistryOutput(rootDir = ROOT, { now = Date.now } = {}) {
     registry.killList = validateKillListDocument('kill-list.json', rawKillList, { now })
   }
 
+  const output = `${JSON.stringify(registry, null, 2)}\n`
+  const byteLength = Buffer.byteLength(output, 'utf8')
+  if (byteLength > MAX_REGISTRY_BYTES) {
+    fail(
+      'registry.json',
+      `serialized size (${byteLength} bytes) exceeds DS Bot MAX_REGISTRY_BYTES limit (${MAX_REGISTRY_BYTES} bytes)`,
+    )
+  }
+
   return {
     plugins,
     killList: registry.killList ?? null,
-    output: `${JSON.stringify(registry, null, 2)}\n`,
+    output,
   }
 }
 

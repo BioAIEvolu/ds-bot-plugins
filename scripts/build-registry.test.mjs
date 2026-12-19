@@ -7,6 +7,8 @@ import {
   buildRegistryOutput,
   isSafeSecretValue,
   isValidSemverRange,
+  MAX_ENTRIES_PER_SOURCE,
+  MAX_REGISTRY_BYTES,
   validateKillListDocument,
   validateManifest,
   validatePackageSpec,
@@ -255,6 +257,27 @@ test('validates replaces, additionalProperties, MCP transport contract, and secr
     })),
     /query parameter "api_key" looks sensitive/,
   )
+
+  // Raw URLs containing control characters or unencoded whitespace rejected
+  for (const badUrl of [
+    'https://mcp.example.com/v1\r\n?foo=bar',
+    'https://mcp.example.com/v1\t',
+    ' https://mcp.example.com/v1',
+    'https://mcp.example.com/v1 ',
+    'https://mcp.example.com/path with spaces',
+  ]) {
+    assert.throws(
+      () => validateManifest('bad-url.json', sampleHttpMcp({
+        install: { mcp: { transport: 'streamable-http', url: badUrl } },
+      })),
+      /must not contain whitespace or control characters/,
+      `expected "${JSON.stringify(badUrl)}" to be rejected`,
+    )
+    assert.throws(
+      () => validateManifest('bad-home.json', sampleDsh({ homepage: badUrl })),
+      /must not contain whitespace or control characters/,
+    )
+  }
 })
 
 test('semver range validation matches node-semver rules and kill-list enforces strict RFC 3339 + 24h future cap', () => {
@@ -388,8 +411,95 @@ test('semver range validation matches node-semver rules and kill-list enforces s
   }
 })
 
+test('enforces DS Bot host ingestion budgets (MAX_ENTRIES_PER_SOURCE and MAX_REGISTRY_BYTES)', () => {
+  const fixedNow = () => Date.parse('2026-12-19T12:00:00Z')
+
+  // 1) Large valid kill-list exceeding 1 MiB serialized registry.json must fail closed
+  const tmpKill = mkdtempSync(join(tmpdir(), 'dsbp-size-kill-test-'))
+  try {
+    mkdirSync(join(tmpKill, 'manifests'))
+    writeFileSync(join(tmpKill, 'manifests/example.json'), JSON.stringify(sampleDsh(), null, 2))
+    const makeHashes = (seed) => Array.from({ length: 64 }, (_, j) => (
+      `${seed.toString(16).padStart(4, '0')}${j.toString(16).padStart(4, '0')}`.padEnd(64, 'a')
+    ))
+    const oversizedKillList = {
+      schemaVersion: 1,
+      issuedAt: '2026-12-19T12:00:00Z',
+      entries: Array.from({ length: 260 }, (_, i) => ({
+        id: `dsh:revoked-${i}`,
+        contentHashes: makeHashes(i),
+      })),
+    }
+    writeFileSync(join(tmpKill, 'kill-list.json'), JSON.stringify(oversizedKillList, null, 2))
+    assert.throws(
+      () => buildRegistryOutput(tmpKill, { now: fixedNow }),
+      /exceeds DS Bot MAX_REGISTRY_BYTES limit/,
+    )
+  } finally {
+    rmSync(tmpKill, { recursive: true, force: true })
+  }
+
+  // 2) UTF-8 multi-byte payloads exceeding 1 MiB in bytes (even when JS char length < 1 MiB) must fail closed
+  const tmpUtf8 = mkdtempSync(join(tmpdir(), 'dsbp-size-utf8-test-'))
+  try {
+    mkdirSync(join(tmpUtf8, 'manifests'))
+    const cjkDesc = '测'.repeat(600)
+    for (let i = 0; i < 300; i++) {
+      const id = `dsh:utf8-${i}`
+      writeFileSync(
+        join(tmpUtf8, 'manifests', `utf8-${i}.json`),
+        JSON.stringify(sampleDsh({
+          id,
+          description: cjkDesc,
+          locales: { zh: { description: cjkDesc } },
+          install: { packageName: `utf8-${i}`, spec: `utf8-${i}@1.0.0` },
+        })),
+      )
+    }
+    assert.throws(
+      () => buildRegistryOutput(tmpUtf8, { now: fixedNow }),
+      /exceeds DS Bot MAX_REGISTRY_BYTES limit/,
+    )
+  } finally {
+    rmSync(tmpUtf8, { recursive: true, force: true })
+  }
+
+  // 3) Plugin count boundary: exactly MAX_ENTRIES_PER_SOURCE (500) passes; 501 fails closed
+  const tmpCount = mkdtempSync(join(tmpdir(), 'dsbp-count-test-'))
+  try {
+    mkdirSync(join(tmpCount, 'manifests'))
+    for (let i = 0; i < MAX_ENTRIES_PER_SOURCE; i++) {
+      writeFileSync(
+        join(tmpCount, 'manifests', `p-${String(i).padStart(3, '0')}.json`),
+        JSON.stringify(sampleDsh({
+          id: `dsh:p-${i}`,
+          install: { packageName: `p-${i}`, spec: `p-${i}@1.0.0` },
+        })),
+      )
+    }
+    const atLimit = buildRegistryOutput(tmpCount, { now: fixedNow })
+    assert.equal(atLimit.plugins.length, MAX_ENTRIES_PER_SOURCE)
+    assert.ok(Buffer.byteLength(atLimit.output, 'utf8') <= MAX_REGISTRY_BYTES)
+
+    writeFileSync(
+      join(tmpCount, 'manifests', 'p-500.json'),
+      JSON.stringify(sampleDsh({
+        id: 'dsh:p-500',
+        install: { packageName: 'p-500', spec: 'p-500@1.0.0' },
+      })),
+    )
+    assert.throws(
+      () => buildRegistryOutput(tmpCount, { now: fixedNow }),
+      /exceeds DS Bot MAX_ENTRIES_PER_SOURCE limit/,
+    )
+  } finally {
+    rmSync(tmpCount, { recursive: true, force: true })
+  }
+})
+
 test('validates the live repository manifests and produces deterministic registry.json', () => {
   const { plugins, output } = buildRegistryOutput()
   assert.ok(plugins.length >= 3)
+  assert.ok(Buffer.byteLength(output, 'utf8') <= MAX_REGISTRY_BYTES)
   assert.equal(JSON.parse(output).schemaVersion, 1)
 })
