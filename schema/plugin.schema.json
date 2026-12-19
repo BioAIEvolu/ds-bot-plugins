@@ -22,6 +22,20 @@
       "pattern": "^[a-z][a-z0-9-]{0,31}$"
     },
     "kind": { "type": "string", "enum": ["dsh", "mcp"] },
+    "execution": {
+      "type": "string",
+      "enum": ["data", "declarative", "sandboxed-ui", "trusted-worker"]
+    },
+    "capabilities": {
+      "type": "array",
+      "maxItems": 16,
+      "items": { "type": "string", "minLength": 1, "maxLength": 40 }
+    },
+    "replaces": {
+      "type": "array",
+      "maxItems": 8,
+      "items": { "type": "string", "minLength": 1, "maxLength": 120 }
+    },
     "featured": { "type": "boolean" },
     "verified": { "type": "boolean" },
     "tags": {
@@ -49,23 +63,26 @@
     },
     "install": {
       "type": "object",
+      "additionalProperties": false,
       "properties": {
-        "packageName": { "type": "string", "minLength": 1 },
-        "spec": { "type": "string", "minLength": 1 },
+        "packageName": { "type": "string", "minLength": 1, "maxLength": 214 },
+        "spec": { "type": "string", "minLength": 1, "maxLength": 512 },
         "aliases": {
           "type": "array",
-          "items": { "type": "string", "minLength": 1 }
+          "maxItems": 10,
+          "items": { "type": "string", "minLength": 1, "maxLength": 120 }
         },
         "mcp": {
           "type": "object",
+          "additionalProperties": false,
           "required": ["transport"],
           "properties": {
             "transport": { "type": "string", "enum": ["stdio", "streamable-http"] },
-            "packageSpec": { "type": "string" },
-            "command": { "type": "string" },
+            "packageSpec": { "type": "string", "minLength": 1, "maxLength": 512 },
+            "command": { "type": "string", "minLength": 1, "maxLength": 256 },
             "args": { "type": "array", "items": { "type": "string" } },
             "env": { "type": "object", "additionalProperties": { "type": "string" } },
-            "url": { "type": "string" },
+            "url": { "type": "string", "format": "uri" },
             "headers": { "type": "object", "additionalProperties": { "type": "string" } }
           }
         }
