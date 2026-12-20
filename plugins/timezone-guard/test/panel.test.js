@@ -304,6 +304,30 @@ test('a pending delayed close cannot undo a city picked while the field was blur
   pane.unmount()
 })
 
+test('mousedown on the listbox scrollbar or padding keeps input focus without picking a city', () => {
+  storage.clear()
+  const pane = mount({ sessionId: null, visible: true, active: true })
+  const field = tree => findAll(tree, node => node.props?.role === 'combobox')[0]
+  const listOf = tree => findAll(tree, node => node.props?.role === 'listbox')[0]
+
+  field(pane.tree).props.onFocus({})
+  let tree = pane.rerender()
+  field(tree).props.onChange({ target: { value: '东' } })
+  tree = pane.rerender()
+
+  let prevented = false
+  listOf(tree).props.onMouseDown({
+    target: { closest: () => null },
+    preventDefault() { prevented = true },
+  })
+  tree = pane.rerender()
+
+  assert.equal(prevented, true, 'mousedown on listbox chrome must prevent blur')
+  assert.equal(listOf(tree).props.hidden, false, 'the listbox stays open')
+  assert.equal(field(tree).props.value, '东', 'typed query is preserved')
+  pane.unmount()
+})
+
 test('a pending delayed close is dropped when the city pair changes underneath it', () => {
   storage.clear()
   const pane = mount({ sessionId: null, visible: true, active: true })

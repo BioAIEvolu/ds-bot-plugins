@@ -162,9 +162,9 @@ export function createPane(React) {
           // mousedown is the earliest moment a choice is available, before any
           // blur; preventing the default keeps the input focused.
           onMouseDown: event => {
+            event.preventDefault()
             const item = event.target.closest?.('.tzg-combo-option')
             if (!item) return
-            event.preventDefault()
             commit(options[Number(item.dataset.index)])
           },
         }, options.map((entry, index) => {
