@@ -1,0 +1,4 @@
+# This package ships no host-side plugin rows. The empty list only declares a
+# DSH bundle, which is what lets the profile install it and what the desktop
+# engine scans for the dsBot.ui side app.
+[]

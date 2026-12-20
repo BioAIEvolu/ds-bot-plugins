@@ -1,0 +1,26 @@
+{
+  "id": "dsh:ds-bot-plugin-pomodoro-timer",
+  "name": "Pomodoro Sit Timer",
+  "description": "Sidebar app that times one work segment at a time and chimes when it ends, with completed-segment and focus-time stats and a 1-180 minute length. No lock, no forced break, no backend: the timer is a deadline in the sidebar and the chime is synthesised. Adapted from pomodoro-sit-timer by 1602WinXP (MIT).",
+  "author": "1602WinXP (original); DS Bot sidebar adaptation",
+  "category": "productivity",
+  "kind": "dsh",
+  "version": "0.1.0",
+  "tags": [
+    "pomodoro",
+    "timer",
+    "focus",
+    "sidebar"
+  ],
+  "repository": "https://github.com/Fei-Craft/ds-bot-plugins",
+  "install": {
+    "packageName": "ds-bot-plugin-pomodoro-timer",
+    "spec": "github:Fei-Craft/ds-bot-plugins#24c91c20ab7c5b2f0c35987f6d6a9011ca73ac0e&path:plugins/pomodoro-timer"
+  },
+  "locales": {
+    "zh": {
+      "name": "番茄钟 · 久坐提醒",
+      "description": "侧边栏应用：一次只计一个工作段，走完响铃提醒，并统计完成段数与累计专注时长，段长 1–180 分钟。不锁状态、不强制休息、无后端；计时是侧边栏内的截止时间，提示音现场合成。改编自 1602WinXP 的 pomodoro-sit-timer（MIT）。"
+    }
+  }
+}

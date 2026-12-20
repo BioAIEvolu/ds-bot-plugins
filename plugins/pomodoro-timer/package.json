@@ -1,0 +1,25 @@
+{
+  "name": "ds-bot-plugin-pomodoro-timer",
+  "version": "0.1.0",
+  "description": "Pomodoro sit timer side app: one work segment at a time, with a chime when it ends.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "files": [
+    "cordis.patch.yml",
+    "ui",
+    "licenses",
+    "NOTICE.md",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "dsBot": {
+    "ui": {
+      "entry": "./ui/index.js",
+      "name": "番茄钟"
+    }
+  }
+}
