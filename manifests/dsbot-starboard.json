@@ -18,7 +18,7 @@
   "repository": "https://github.com/HEKI111/dsbot-starboard",
   "install": {
     "packageName": "dsbot-starboard",
-    "spec": "dsbot-starboard@latest"
+    "spec": "dsbot-starboard@0.2.4"
   },
   "locales": {
     "zh": {
