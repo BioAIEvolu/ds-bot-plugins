@@ -397,6 +397,27 @@ test('legacy chat-map migration, onRoomDelete cleanup, post-load readOnly guard,
     const readJson = await readRes.json()
     assert.ok(readJson.value.map.todos.some(item => item.text === 'Migrated manual todo'))
 
+    // 1b. Unchecking an unpersisted completed heuristic todo after a manual todo exists flips to done:false on first toggle
+    const uncheckRes = await handler(new Request(`http://127.0.0.1${THREAD_MAP_ROUTE}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        action: 'todo',
+        payload: {
+          sessionId: 'r1',
+          action: 'toggle',
+          id: 'h-done-1',
+          text: 'Completed heuristic checklist item',
+          done: false,
+          source: 'heuristic',
+        },
+      }),
+    }))
+    assert.equal(uncheckRes.status, 200)
+    const uncheckJson = await uncheckRes.json()
+    const unchecked = uncheckJson.value.todos.find(item => item.id === 'h-done-1')
+    assert.equal(unchecked?.done, false)
+
     // 2. Removing a heuristic todo persists a hash-only tombstone without plaintext
     const secretTodo = 'Rotate heuristic secret-998877'
     const remRes = await handler(new Request(`http://127.0.0.1${THREAD_MAP_ROUTE}`, {

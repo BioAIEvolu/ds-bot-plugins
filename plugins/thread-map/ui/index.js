@@ -1185,6 +1185,7 @@ export function apply(ctx) {
         action: 'toggle',
         id: entry.id,
         text: entry.text,
+        done: !entry.done,
         source: entry.source,
         nodeId: entry.nodeId,
         turn: entry.turn,
