@@ -123,6 +123,35 @@
           "description": "侧边栏应用：按对方城市的当地时间给出「现在该不该开口」的结论，配双时钟、24 格昼夜条和可搜索的城市选择。全部在侧边栏内本地计算，不联网、无后端。改编自 FineCat 的 A/时差保安（MIT）。"
         }
       }
+    },
+    {
+      "id": "dsh:dsbot-starboard",
+      "name": "Starboard",
+      "description": "A live DS Bot collaboration board for DeepSeek Harness: active tasks, private delegations, waiting relationships, and native Bot avatars.",
+      "author": "HEKI111",
+      "version": "0.2.4",
+      "category": "productivity",
+      "kind": "dsh",
+      "tags": [
+        "ds-bot",
+        "dsbot",
+        "dsh-plugin",
+        "collaboration",
+        "dashboard",
+        "starboard"
+      ],
+      "homepage": "https://github.com/HEKI111/dsbot-starboard",
+      "repository": "https://github.com/HEKI111/dsbot-starboard",
+      "install": {
+        "packageName": "dsbot-starboard",
+        "spec": "dsbot-starboard@latest"
+      },
+      "locales": {
+        "zh": {
+          "name": "Starboard",
+          "description": "DS Bot 实时协作星图：展示活跃任务、私聊委派、等待关系和原生 Bot 形象。"
+        }
+      }
     }
   ]
 }
