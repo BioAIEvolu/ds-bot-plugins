@@ -1,0 +1,29 @@
+{
+  "id": "dsh:ds-headbot",
+  "name": "DS Headbot",
+  "description": "Multi-team manager for DeepSeek Harness and DS Bot: run and manage multiple independent DSH + DS Bot instances with audited team communication and Feishu support.",
+  "author": "idaydayup2023",
+  "version": "0.4.33",
+  "category": "productivity",
+  "kind": "dsh",
+  "tags": [
+    "ds-bot",
+    "dsbot",
+    "dsh-plugin",
+    "multi-team",
+    "manager",
+    "feishu"
+  ],
+  "homepage": "https://github.com/idaydayup2023/ds-headbot",
+  "repository": "https://github.com/idaydayup2023/ds-headbot",
+  "install": {
+    "packageName": "ds-headbot",
+    "spec": "github:idaydayup2023/ds-headbot#71dea84e40ecac69d0891d91700b39528ed9083d"
+  },
+  "locales": {
+    "zh": {
+      "name": "DS Headbot",
+      "description": "基于同一 DSH 环境管理多个并行 DS Bot 团队实例的上层管理插件，支持跨团队审计通信与飞书接入。"
+    }
+  }
+}
