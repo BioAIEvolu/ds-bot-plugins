@@ -1,0 +1,54 @@
+{
+  "name": "dsbot-thread-map",
+  "version": "0.1.0",
+  "description": "Thread Map Side App plugin for DS Bot: branching conversation timeline, click-to-jump navigation, and leftover to-dos under the right sidebar + menu.",
+  "type": "module",
+  "main": "index.js",
+  "license": "Apache-2.0",
+  "keywords": [
+    "ds-bot",
+    "dsh-plugin",
+    "side-app",
+    "mini-app",
+    "thread-map",
+    "timeline",
+    "todo"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./ui": "./ui/index.js",
+    "./shared": "./ui/shared.js"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "src/",
+    "ui/",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test --test-concurrency=2 --test-timeout=60000 --test-force-exit test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "*",
+    "ds-bot": ">=0.4.9"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/cordis": { "optional": true },
+    "ds-bot": { "optional": true }
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "dsBot": {
+    "ui": {
+      "entry": "./ui/index.js",
+      "name": "Thread Map"
+    }
+  }
+}
