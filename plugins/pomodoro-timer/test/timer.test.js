@@ -193,3 +193,12 @@ test('the duration field accepts whole minutes from 1 to 180', () => {
   assert.equal(parseMinutes(''), null)
   assert.equal(parseMinutes('abc'), null)
 })
+
+test('clock rollback never inflates remainingSec or displaySec beyond the segment length', () => {
+  const running = start(createState(), T0)
+  const earlier = T0 - 300_000
+  assert.equal(elapsedSec(running, earlier), 0)
+  assert.equal(displaySec(running, earlier), 1500)
+  const paused = pause(running, earlier)
+  assert.equal(paused.remainingSec, 1500, 'pause must clamp negative elapsed time on clock rollback')
+})

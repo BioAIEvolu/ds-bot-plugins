@@ -152,6 +152,8 @@ let originals
 let storage
 let clock
 let notes
+let audioInstances
+let breakAudio = false
 
 const activeIntervals = () => timers.intervals.filter(timer => !timer.cleared)
 const fireTick = () => { for (const timer of activeIntervals()) timer.fn() }
@@ -185,11 +187,15 @@ before(() => {
     setItem: (key, value) => { storage.set(key, String(value)) },
   }
   notes = []
+  audioInstances = []
+  breakAudio = false
   globalThis.AudioContext = class {
     constructor() {
       this.state = 'suspended'
       this.currentTime = 0
       this.destination = {}
+      this.closed = 0
+      audioInstances.push(this)
     }
 
     resume() {
@@ -197,7 +203,14 @@ before(() => {
       return Promise.resolve()
     }
 
+    close() {
+      this.closed += 1
+      this.state = 'closed'
+      return Promise.resolve()
+    }
+
     createOscillator() {
+      if (breakAudio) throw new Error('InvalidStateError: AudioContext is closed')
       notes.push('note')
       return {
         type: 'sine',
@@ -231,10 +244,15 @@ function mount(initialProps) {
   const React = createReact()
   const styles = []
   const slots = []
+  const disposers = []
   apply({
     get: name => (name === 'react' ? React : undefined),
     style: css => { styles.push(css) },
     slot: (spec, component) => { slots.push({ spec, component }) },
+    effect: fn => {
+      const cleanup = fn()
+      if (typeof cleanup === 'function') disposers.push(cleanup)
+    },
   })
   assert.equal(slots.length, 1, 'exactly one sidebar tab')
   const { spec, component } = slots[0]
@@ -242,6 +260,7 @@ function mount(initialProps) {
   return {
     spec,
     styles,
+    disposers,
     focusLog: React.focusLog,
     tree: React.render(React.createElement(component, props)),
     rerender: (nextProps) => {
@@ -534,4 +553,44 @@ test('clearing the stats is an inline two-step confirm', () => {
   assert.equal(find(tree, hasClass('pmt-confirm')), undefined, 'the confirm row closes')
   assert.equal(textOf(find(tree, hasClass('pmt-timer'))).trim(), '25:00', 'the timer is untouched')
   pane.unmount()
+})
+
+test('unmounting or deactivating closes AudioContext and a broken chime never crashes the reminder', () => {
+  storage.clear()
+  audioInstances.length = 0
+  const pane = mount(SHOWN)
+  let tree = pane.tree
+
+  // Duration form uses noValidate so out-of-range values reach localized validation.
+  assert.equal(find(tree, node => node.type === 'form').props.noValidate, true)
+
+  find(tree, hasClass('pmt-root')).props.onPointerDown()
+  assert.equal(audioInstances.length, 1)
+  assert.equal(audioInstances[0].closed, 0)
+
+  // Unmounting releases the AudioContext.
+  pane.unmount()
+  assert.equal(audioInstances[0].closed, 1)
+  assert.equal(audioInstances[0].state, 'closed')
+
+  // Remounting creates a fresh context, survives a broken chime on reminder, and ctx.effect also cleans up.
+  const pane2 = mount(SHOWN)
+  tree = pane2.tree
+  find(tree, hasClass('pmt-btn-primary')).props.onClick()
+  tree = pane2.rerender()
+  assert.equal(audioInstances.length, 2)
+
+  breakAudio = true
+  try {
+    clock += 1500 * 1000 + 1000
+    fireTick()
+    assert.doesNotThrow(() => { tree = pane2.rerender() })
+    assert.ok(find(tree, node => node.props?.role === 'alert'), 'reminder still renders when audio fails')
+  } finally {
+    breakAudio = false
+  }
+
+  for (const dispose of pane2.disposers) dispose()
+  assert.equal(audioInstances[1].closed, 1, 'plugin deactivation closes AudioContext')
+  pane2.unmount()
 })

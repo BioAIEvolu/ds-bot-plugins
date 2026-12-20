@@ -3,6 +3,7 @@
 // Declares one sidebar tab through the documented `sidebar.right.pane.tab` slot.
 // The plugin has no host-side half: the timer runs entirely in the renderer.
 
+import { closeAudio } from './lib/chime.js'
 import { TabIcon } from './lib/icons.js'
 import { createPane } from './pane.js'
 import { PANEL_CSS } from './style.js'
@@ -24,4 +25,5 @@ export function apply(ctx) {
       teamOnly: false,
     },
   }, createPane(React))
+  ctx.effect?.(() => () => closeAudio())
 }

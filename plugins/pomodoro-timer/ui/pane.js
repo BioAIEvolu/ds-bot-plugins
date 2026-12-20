@@ -8,7 +8,7 @@
 // DOM, host theme tokens instead of an own theme, localStorage instead of a
 // Node server, and a synthesised chime instead of the upstream .wav files.
 
-import { playChime, unlockAudio } from './lib/chime.js'
+import { closeAudio, playChime, unlockAudio } from './lib/chime.js'
 import { formatClock, formatFocus, formatMinutes, splitKbd } from './lib/format.js'
 import { AlertIcon } from './lib/icons.js'
 import { HTML_LANG, LANG_LABELS, loadLang, saveLang, translate } from './lib/i18n.js'
@@ -45,6 +45,7 @@ export function createPane(React) {
 
     useEffect(() => { saveState(state) }, [state])
     useEffect(() => { saveLang(lang) }, [lang])
+    useEffect(() => () => closeAudio(), [])
 
     // Deliberate deviation from the host's "no work while hidden" rule: the
     // deadline check keeps running while the pane is hidden, because a sit
@@ -228,6 +229,7 @@ export function createPane(React) {
       h('p', { className: 'pmt-card-hint' }, t('card.duration.hint')),
       h('form', {
         className: 'pmt-field',
+        noValidate: true,
         onSubmit: (event) => {
           event.preventDefault()
           applyMinutes(draft)

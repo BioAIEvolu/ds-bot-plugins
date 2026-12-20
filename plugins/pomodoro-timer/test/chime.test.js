@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
 
-import { getAudioContext, playChime, unlockAudio } from '../ui/lib/chime.js'
+import { closeAudio, getAudioContext, playChime, unlockAudio } from '../ui/lib/chime.js'
 
 class FakeAudioContext {
   constructor() {
@@ -12,10 +12,17 @@ class FakeAudioContext {
     this.destination = { kind: 'destination' }
     this.oscillators = []
     this.gains = []
+    this.closed = 0
   }
 
   resume() {
     this.state = 'running'
+    return Promise.resolve()
+  }
+
+  close() {
+    this.closed += 1
+    this.state = 'closed'
     return Promise.resolve()
   }
 
@@ -92,4 +99,50 @@ test('the chime plays three sine notes with the upstream envelope', () => {
     assert.equal(gain.calls[2][1], 0.0001)
     close(gain.calls[2][2], startAt + 0.6)
   })
+})
+
+test('closeAudio releases the singleton and getAudioContext recreates after closed state', () => {
+  const first = getAudioContext()
+  assert.ok(first)
+  closeAudio()
+  assert.equal(first.closed, 1)
+  assert.equal(first.state, 'closed')
+  closeAudio()
+  assert.equal(first.closed, 1, 'closing twice does not re-close')
+
+  const second = getAudioContext()
+  assert.notEqual(second, first, 'a fresh context is created after closeAudio')
+
+  // Simulate an external close (e.g. audio device disconnect).
+  second.state = 'closed'
+  const third = getAudioContext()
+  assert.notEqual(third, second, 'a closed context is discarded and replaced')
+  closeAudio()
+})
+
+test('playChime catches errors when creating or scheduling nodes on a broken context', () => {
+  const Original = globalThis.AudioContext
+  closeAudio()
+  globalThis.AudioContext = class BrokenAudioContext {
+    constructor() {
+      this.state = 'running'
+      this.currentTime = 0
+      this.destination = {}
+    }
+
+    createOscillator() {
+      throw new Error('InvalidStateError: AudioContext is closed')
+    }
+
+    close() {
+      this.state = 'closed'
+      return Promise.resolve()
+    }
+  }
+  try {
+    assert.doesNotThrow(() => playChime(), 'playChime must never throw into React useEffect')
+  } finally {
+    closeAudio()
+    globalThis.AudioContext = Original
+  }
 })

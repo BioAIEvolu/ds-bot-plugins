@@ -69,7 +69,7 @@ export function elapsedSec(state, now) {
 export function displaySec(state, now) {
   const deadline = deadlineAt(state)
   if (deadline === null) return state.remainingSec
-  return Math.max(0, Math.ceil((deadline - now) / 1000))
+  return Math.max(0, Math.min(state.remainingSec, Math.ceil((deadline - now) / 1000)))
 }
 
 /**
@@ -117,7 +117,7 @@ export function pause(state, now) {
     phase: 'paused',
     startedAt: null,
     bankedMinutes: 0,
-    remainingSec: Math.max(0, banked.remainingSec - Math.floor((now - banked.startedAt) / 1000)),
+    remainingSec: Math.max(0, banked.remainingSec - elapsedSec(banked, now)),
   }
 }
 

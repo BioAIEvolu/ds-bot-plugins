@@ -3,12 +3,13 @@
 // Usage: node scripts/extract-strings.mjs <path-to-upstream-index.html>
 //
 // The table is never retyped: the object literal is cut out of the upstream
-// page, evaluated with `new Function`, and only the keys this panel uses are
+// page, evaluated in an isolated `node:vm` context, and only the keys this panel uses are
 // written back out with their wording untouched. Re-run it after changing
 // USED_KEYS; it fails when a key is missing from the fallback language.
 
 import { readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
+import vm from 'node:vm'
 
 const MARKER = 'var STRINGS = {'
 const OUTPUT = fileURLToPath(new URL('../ui/lib/strings.js', import.meta.url))
@@ -73,11 +74,15 @@ function extractLiteral(text, marker) {
       continue
     }
     if (char === '/' && text[i + 1] === '/') {
-      i = text.indexOf('\n', i)
+      const nl = text.indexOf('\n', i)
+      if (nl < 0) break
+      i = nl
       continue
     }
     if (char === '/' && text[i + 1] === '*') {
-      i = text.indexOf('*/', i) + 1
+      const end = text.indexOf('*/', i + 2)
+      if (end < 0) break
+      i = end + 1
       continue
     }
     if (char === '{') depth += 1
@@ -90,7 +95,7 @@ function extractLiteral(text, marker) {
 }
 
 const source = await readFile(process.argv[2], 'utf8')
-const table = new Function(`return (${extractLiteral(source, MARKER)})`)()
+const table = vm.runInNewContext(`(${extractLiteral(source, MARKER)})`, Object.create(null), { timeout: 1000 })
 
 const languages = Object.keys(table)
 if (!table.zh) throw new Error('the fallback language zh is missing from the table')
