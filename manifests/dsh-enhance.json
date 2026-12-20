@@ -1,0 +1,29 @@
+{
+  "id": "dsh:dsh-enhance",
+  "name": "DSH Enhance",
+  "description": "Markdown themes, select-text annotations with pins, file and link context menus, and dual-app UI enhancements for DeepSeek Harness and DS Bot.",
+  "author": "laughmaker",
+  "version": "0.4.3",
+  "category": "productivity",
+  "kind": "dsh",
+  "tags": [
+    "ds-bot",
+    "dsh-plugin",
+    "markdown",
+    "annotation",
+    "ui",
+    "sidebar"
+  ],
+  "homepage": "https://github.com/laughmaker/dsh-enhance",
+  "repository": "https://github.com/laughmaker/dsh-enhance",
+  "install": {
+    "packageName": "dsh-enhance",
+    "spec": "dsh-enhance@latest"
+  },
+  "locales": {
+    "zh": {
+      "name": "DSH Enhance",
+      "description": "为 DeepSeek Harness 与 DS Bot 提供 Markdown 排版主题、划词批注、文件与链接菜单及双端界面增强。"
+    }
+  }
+}

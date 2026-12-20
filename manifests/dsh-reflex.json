@@ -1,0 +1,29 @@
+{
+  "id": "dsh:dsh-reflex",
+  "name": "DSH Reflex",
+  "description": "Layered reflex arc for DS Bot: low-cost L0 fact collection and L1 local decision scoring that wakes L2 Bots only when attention is needed.",
+  "author": "onesmash",
+  "version": "0.12.0",
+  "category": "tools",
+  "kind": "dsh",
+  "tags": [
+    "ds-bot",
+    "dsh-plugin",
+    "reflex",
+    "watchdog",
+    "event-driven",
+    "wake"
+  ],
+  "homepage": "https://github.com/onesmash/dsh-reflex",
+  "repository": "https://github.com/onesmash/dsh-reflex",
+  "install": {
+    "packageName": "dsh-reflex",
+    "spec": "dsh-reflex@latest"
+  },
+  "locales": {
+    "zh": {
+      "name": "DSH Reflex",
+      "description": "为 DS Bot 增加三层反射弧：低开销 L0 事实采集与 L1 本地决策打分，仅在值得关注时唤醒 L2 Bot。"
+    }
+  }
+}

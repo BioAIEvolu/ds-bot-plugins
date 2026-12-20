@@ -1,0 +1,29 @@
+{
+  "id": "dsh:dsbot-channel",
+  "name": "DSBot Channel",
+  "description": "Message gateway plugin for DS Bot that bridges events from external platforms into a Bot and routes replies back to the source conversation.",
+  "author": "zerodegress",
+  "version": "0.7.1",
+  "category": "tools",
+  "kind": "dsh",
+  "tags": [
+    "ds-bot",
+    "dsbot",
+    "dsh-plugin",
+    "channel",
+    "gateway",
+    "messaging"
+  ],
+  "homepage": "https://github.com/zerodegress/dsbot-channel",
+  "repository": "https://github.com/zerodegress/dsbot-channel",
+  "install": {
+    "packageName": "dsbot-channel",
+    "spec": "dsbot-channel@latest"
+  },
+  "locales": {
+    "zh": {
+      "name": "DSBot Channel",
+      "description": "DS Bot 消息网关插件：将多外部平台消息事件接入 Bot，并将回复精准路由回原会话。"
+    }
+  }
+}
