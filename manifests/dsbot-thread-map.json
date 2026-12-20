@@ -1,0 +1,31 @@
+{
+  "id": "dsh:dsbot-thread-map",
+  "name": "Thread Map",
+  "description": "Sidebar app for DS Bot that maps long conversations: pinned starting goal, branching flowchart timeline with click-to-jump navigation, and leftover to-dos.",
+  "author": "Fei-Craft",
+  "version": "0.1.0",
+  "category": "productivity",
+  "kind": "dsh",
+  "featured": true,
+  "verified": true,
+  "tags": [
+    "ds-bot",
+    "dsh-plugin",
+    "sidebar",
+    "thread-map",
+    "timeline",
+    "todo"
+  ],
+  "homepage": "https://github.com/Fei-Craft/ds-bot-plugins/tree/main/plugins/thread-map",
+  "repository": "https://github.com/Fei-Craft/ds-bot-plugins",
+  "install": {
+    "packageName": "dsbot-thread-map",
+    "spec": "github:Fei-Craft/ds-bot-plugins#aa0fc02bb2b9e03a8d8234373cf7435f66a7b823&path:plugins/thread-map"
+  },
+  "locales": {
+    "zh": {
+      "name": "对话脉络",
+      "description": "DS Bot 侧边栏应用：在长对话中置顶初始目标、展示分支/合流时间线并点击直达原消息，支持遗留待办清单与群待办同步。"
+    }
+  }
+}
