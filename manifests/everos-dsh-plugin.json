@@ -1,0 +1,28 @@
+{
+  "id": "dsh:everos-dsh-plugin",
+  "name": "EverOS Memory",
+  "description": "Automatic cross-session Markdown-native memory for DeepSeek Harness with pre-step recall and turn capture. Requires a local EverOS service (uv tool install everos && everos init).",
+  "author": "EverMind-AI",
+  "version": "0.2.0",
+  "category": "data",
+  "kind": "dsh",
+  "tags": [
+    "memory",
+    "dsh-plugin",
+    "everos",
+    "context",
+    "markdown"
+  ],
+  "homepage": "https://github.com/EverMind-AI/plugins/tree/main/dsh",
+  "repository": "https://github.com/EverMind-AI/plugins",
+  "install": {
+    "packageName": "@everos-ai/dsh-plugin",
+    "spec": "@everos-ai/dsh-plugin@0.2.0"
+  },
+  "locales": {
+    "zh": {
+      "name": "EverOS 记忆",
+      "description": "面向 DeepSeek Harness 的跨会话 Markdown 原生自动记忆插件，支持每轮前自动召回与回合捕获。需先在本地安装并初始化 EverOS 服务（uv tool install everos && everos init）。"
+    }
+  }
+}
