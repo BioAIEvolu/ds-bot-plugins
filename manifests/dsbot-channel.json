@@ -18,7 +18,7 @@
   "repository": "https://github.com/zerodegress/dsbot-channel",
   "install": {
     "packageName": "dsbot-channel",
-    "spec": "dsbot-channel@latest"
+    "spec": "dsbot-channel@0.7.1"
   },
   "locales": {
     "zh": {

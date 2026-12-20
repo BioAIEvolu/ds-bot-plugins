@@ -121,7 +121,7 @@
       "repository": "https://github.com/zerodegress/dsbot-channel",
       "install": {
         "packageName": "dsbot-channel",
-        "spec": "dsbot-channel@latest"
+        "spec": "dsbot-channel@0.7.1"
       },
       "locales": {
         "zh": {
@@ -179,7 +179,7 @@
       "repository": "https://github.com/laughmaker/dsh-enhance",
       "install": {
         "packageName": "dsh-enhance",
-        "spec": "dsh-enhance@latest"
+        "spec": "dsh-enhance@0.4.3"
       },
       "locales": {
         "zh": {
@@ -208,7 +208,7 @@
       "repository": "https://github.com/onesmash/dsh-reflex",
       "install": {
         "packageName": "dsh-reflex",
-        "spec": "dsh-reflex@latest"
+        "spec": "dsh-reflex@0.12.0"
       },
       "locales": {
         "zh": {

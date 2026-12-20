@@ -18,7 +18,7 @@
   "repository": "https://github.com/onesmash/dsh-reflex",
   "install": {
     "packageName": "dsh-reflex",
-    "spec": "dsh-reflex@latest"
+    "spec": "dsh-reflex@0.12.0"
   },
   "locales": {
     "zh": {

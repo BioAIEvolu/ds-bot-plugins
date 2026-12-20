@@ -18,7 +18,7 @@
   "repository": "https://github.com/laughmaker/dsh-enhance",
   "install": {
     "packageName": "dsh-enhance",
-    "spec": "dsh-enhance@latest"
+    "spec": "dsh-enhance@0.4.3"
   },
   "locales": {
     "zh": {
