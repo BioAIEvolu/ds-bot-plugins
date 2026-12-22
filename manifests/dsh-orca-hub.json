@@ -1,0 +1,33 @@
+{
+  "id": "dsh:dsh-orca-hub",
+  "name": "Orca Hub",
+  "description": "Orca multi-agent orchestration hub for DS Bot and DeepSeek Harness: one dsh_orca_hub tool covering runs, tasks, workers, worktrees, decision gates, terminals, browser and desktop automation.",
+  "author": "BioAIEvolu",
+  "version": "0.2.1",
+  "category": "tools",
+  "kind": "dsh",
+  "tags": [
+    "ds-bot",
+    "dsh-plugin",
+    "orca",
+    "multi-agent",
+    "orchestration",
+    "agent-orchestration",
+    "worktree",
+    "decision-gate",
+    "terminal",
+    "automation"
+  ],
+  "homepage": "https://github.com/BioAIEvolu/dsh-orca-hub#readme",
+  "repository": "https://github.com/BioAIEvolu/dsh-orca-hub",
+  "install": {
+    "packageName": "dsh-orca-hub",
+    "spec": "dsh-orca-hub@0.2.1"
+  },
+  "locales": {
+    "zh": {
+      "name": "Orca Hub",
+      "description": "DS Bot 的 Orca 多 Agent 编排中枢：一个 dsh_orca_hub 工具覆盖 Run、任务、Worker、Worktree、决策闸、终端、浏览器与桌面自动化。"
+    }
+  }
+}
