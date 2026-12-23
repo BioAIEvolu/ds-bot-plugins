@@ -3,7 +3,7 @@
   "name": "Orca Hub",
   "description": "Orca multi-agent orchestration hub for DS Bot and DeepSeek Harness: one dsh_orca_hub tool covering runs, tasks, workers, worktrees, decision gates, terminals, browser and desktop automation.",
   "author": "BioAIEvolu",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "category": "tools",
   "kind": "dsh",
   "tags": [
@@ -22,7 +22,7 @@
   "repository": "https://github.com/BioAIEvolu/dsh-orca-hub",
   "install": {
     "packageName": "dsh-orca-hub",
-    "spec": "dsh-orca-hub@0.2.1"
+    "spec": "dsh-orca-hub@0.2.2"
   },
   "locales": {
     "zh": {
