@@ -1,9 +1,9 @@
 {
   "id": "dsh:dsh-orca-hub",
   "name": "Orca Hub",
-  "description": "Orca multi-agent orchestration hub for DS Bot and DeepSeek Harness: one dsh_orca_hub tool, 452 actions — runs, tasks, workers, worktrees, decision gates, terminals, browser & desktop automation.",
+  "description": "Orca multi-agent orchestration hub for DS Bot and DeepSeek Harness: one dsh_orca_hub tool, 452 actions — runs, tasks, workers, worktrees, decision gates, terminals, browser & desktop automation; worker results return to DS Bot out of the box.",
   "author": "BioAIEvolu",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "category": "tools",
   "kind": "dsh",
   "tags": [
@@ -22,16 +22,16 @@
   "repository": "https://github.com/BioAIEvolu/dsh-orca-hub",
   "install": {
     "packageName": "dsh-orca-hub",
-    "spec": "dsh-orca-hub@0.2.3"
+    "spec": "dsh-orca-hub@0.2.4"
   },
   "locales": {
     "en": {
       "name": "Orca Hub",
-      "description": "Orca multi-agent orchestration hub for DS Bot and DeepSeek Harness: one dsh_orca_hub tool, 452 actions — runs, tasks, workers, worktrees, decision gates, terminals, browser & desktop automation."
+      "description": "Orca multi-agent orchestration hub for DS Bot and DeepSeek Harness: one dsh_orca_hub tool, 452 actions — runs, tasks, workers, worktrees, decision gates, terminals, browser & desktop automation; worker results return to DS Bot out of the box."
     },
     "zh": {
       "name": "Orca Hub",
-      "description": "DS Bot 的 Orca 多 Agent 编排中枢：一个 dsh_orca_hub 工具，452 个动作，覆盖 Run、Task、Worker、Worktree、决策闸、终端、浏览器与桌面自动化。"
+      "description": "DS Bot 的 Orca 多 Agent 编排中枢：一个 dsh_orca_hub 工具，452 个动作，Run、Task、Worker、Worktree、决策闸、终端、浏览器与桌面自动化；worker 结果开箱即用自动回流 DS Bot。"
     }
   }
 }
