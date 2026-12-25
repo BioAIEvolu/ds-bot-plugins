@@ -243,11 +243,40 @@
       }
     },
     {
+      "id": "dsh:dsh-mnemon",
+      "name": "DSH Mnemon",
+      "description": "Composable, view-based memory system for DeepSeek Harness and DS Bot with local runtime memory, project documents, pluggable memory spaces, and self-evolving skills.",
+      "author": "omdsh-dev",
+      "version": "0.5.72",
+      "category": "data",
+      "kind": "dsh",
+      "tags": [
+        "memory",
+        "dsh-plugin",
+        "mnemon",
+        "context",
+        "knowledge",
+        "skills"
+      ],
+      "homepage": "https://github.com/omdsh-dev/dsh-mnemon",
+      "repository": "https://github.com/omdsh-dev/dsh-mnemon",
+      "install": {
+        "packageName": "dsh-mnemon",
+        "spec": "dsh-mnemon@0.5.72"
+      },
+      "locales": {
+        "zh": {
+          "name": "DSH Mnemon",
+          "description": "面向 DeepSeek Harness 与 DS Bot 的可组合分层记忆系统，开箱提供本地运行时记忆、项目档案、可插拔记忆空间与自进化技能。"
+        }
+      }
+    },
+    {
       "id": "dsh:dsh-orca-hub",
       "name": "Orca Hub",
       "description": "Orca multi-agent orchestration hub for DS Bot and DeepSeek Harness: one dsh_orca_hub tool, 452 actions — runs, tasks, workers, worktrees, decision gates, terminals, browser & desktop automation; worker results return to DS Bot out of the box.",
       "author": "BioAIEvolu",
-      "version": "0.2.5",
+      "version": "0.2.6",
       "category": "tools",
       "kind": "dsh",
       "tags": [
@@ -266,7 +295,7 @@
       "repository": "https://github.com/BioAIEvolu/dsh-orca-hub",
       "install": {
         "packageName": "dsh-orca-hub",
-        "spec": "dsh-orca-hub@0.2.5"
+        "spec": "dsh-orca-hub@0.2.6"
       },
       "locales": {
         "en": {
@@ -305,6 +334,63 @@
         "zh": {
           "name": "DSH Reflex",
           "description": "为 DS Bot 增加三层反射弧：低开销 L0 事实采集与 L1 本地决策打分，仅在值得关注时唤醒 L2 Bot。"
+        }
+      }
+    },
+    {
+      "id": "dsh:everos-dsh-plugin",
+      "name": "EverOS Memory",
+      "description": "Automatic cross-session Markdown-native memory for DeepSeek Harness with pre-step recall and turn capture. Requires a local EverOS service (uv tool install everos && everos init).",
+      "author": "EverMind-AI",
+      "version": "0.2.0",
+      "category": "data",
+      "kind": "dsh",
+      "tags": [
+        "memory",
+        "dsh-plugin",
+        "everos",
+        "context",
+        "markdown"
+      ],
+      "homepage": "https://github.com/EverMind-AI/plugins/tree/main/dsh",
+      "repository": "https://github.com/EverMind-AI/plugins",
+      "install": {
+        "packageName": "@everos-ai/dsh-plugin",
+        "spec": "@everos-ai/dsh-plugin@0.2.0"
+      },
+      "locales": {
+        "zh": {
+          "name": "EverOS 记忆",
+          "description": "面向 DeepSeek Harness 的跨会话 Markdown 原生自动记忆插件，支持每轮前自动召回与回合捕获。需先在本地安装并初始化 EverOS 服务（uv tool install everos && everos init）。"
+        }
+      }
+    },
+    {
+      "id": "dsh:nowledge-mem-deepseek-harness",
+      "name": "Nowledge Mem (nmem)",
+      "description": "Cross-tool graph-augmented memory layer for DeepSeek Harness with startup context, prompt-time recall, MCP memory tools, and turn-end thread capture. Requires local nmem CLI and Nowledge Mem service (or remote NMEM_MCP_URL).",
+      "author": "Nowledge Labs",
+      "version": "0.2.6",
+      "category": "data",
+      "kind": "dsh",
+      "tags": [
+        "memory",
+        "dsh-plugin",
+        "nmem",
+        "nowledge-mem",
+        "knowledge-graph",
+        "mcp"
+      ],
+      "homepage": "https://mem.nowledge.co/docs/integrations/deepseek-harness",
+      "repository": "https://github.com/nowledge-co/nowledge-mem-deepseek-harness",
+      "install": {
+        "packageName": "nowledge-mem-deepseek-harness",
+        "spec": "github:nowledge-co/nowledge-mem-deepseek-harness#38e82312c02b9e7a84f90ec558621a0a0f814c6c"
+      },
+      "locales": {
+        "zh": {
+          "name": "Nowledge Mem (nmem)",
+          "description": "跨工具知识图谱记忆层插件，提供会话启动上下文注入、提问时记忆召回、MCP 记忆工具与回合结束线程捕获。需先安装本地 nmem CLI 与 Nowledge Mem 服务（或配置远程 NMEM_MCP_URL）。"
         }
       }
     }
