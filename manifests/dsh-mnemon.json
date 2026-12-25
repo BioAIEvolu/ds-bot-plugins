@@ -1,0 +1,29 @@
+{
+  "id": "dsh:dsh-mnemon",
+  "name": "DSH Mnemon",
+  "description": "Composable, view-based memory system for DeepSeek Harness and DS Bot with local runtime memory, project documents, pluggable memory spaces, and self-evolving skills.",
+  "author": "omdsh-dev",
+  "version": "0.5.72",
+  "category": "data",
+  "kind": "dsh",
+  "tags": [
+    "memory",
+    "dsh-plugin",
+    "mnemon",
+    "context",
+    "knowledge",
+    "skills"
+  ],
+  "homepage": "https://github.com/omdsh-dev/dsh-mnemon",
+  "repository": "https://github.com/omdsh-dev/dsh-mnemon",
+  "install": {
+    "packageName": "dsh-mnemon",
+    "spec": "dsh-mnemon@0.5.72"
+  },
+  "locales": {
+    "zh": {
+      "name": "DSH Mnemon",
+      "description": "面向 DeepSeek Harness 与 DS Bot 的可组合分层记忆系统，开箱提供本地运行时记忆、项目档案、可插拔记忆空间与自进化技能。"
+    }
+  }
+}
